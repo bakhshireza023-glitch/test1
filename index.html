@@ -1,0 +1,328 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>چرخه آب</title>
+    <style>
+        body {
+            font-family: 'Tahoma', sans-serif;
+            background-color: #e0f7fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            direction: rtl;
+        }
+        h1, h2 {
+            color: #0277bd;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #animation-container {
+            width: 300px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+            background-color: #bbdefb;
+            border: 2px solid #2196f3;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .water-particle {
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 10px;
+            background-color: #2196f3;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+        @keyframes evaporate {
+            0% { bottom: 0; opacity: 0.8; }
+            100% { bottom: 100%; opacity: 0; }
+        }
+        @keyframes cloud-form {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+        @keyframes rain {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        #cloud {
+            position: absolute;
+            top: 20px;
+            left: 100px;
+            width: 100px;
+            height: 50px;
+            background-color: white;
+            border-radius: 50%;
+            display: none;
+        }
+        #rain-drop {
+            position: absolute;
+            top: 0;
+            left: 150px;
+            width: 5px;
+            height: 10px;
+            background-color: #2196f3;
+            border-radius: 50%;
+            display: none;
+        }
+        .quiz-question {
+            display: none;
+        }
+        .quiz-question.active {
+            display: block;
+        }
+        .option {
+            background-color: #ffeb3b;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .option:hover {
+            background-color: #fdd835;
+        }
+        .correct {
+            background-color: #4caf50 !important;
+        }
+        .incorrect {
+            background-color: #f44336 !important;
+        }
+        #score {
+            font-size: 24px;
+            margin: 20px;
+        }
+        .star {
+            color: #ffeb3b;
+            font-size: 30px;
+        }
+        .filled {
+            color: #ffd700;
+        }
+        @media (max-width: 600px) {
+            #animation-container {
+                width: 100%;
+                height: 150px;
+            }
+            button {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>درس چرخه آب</h1>
+    <p>سلام بچه‌ها! امروز می‌خواهیم درباره چرخه آب یاد بگیریم. آب از دریا تبخیر می‌شود، ابرها تشکیل می‌شوند، باران می‌بارد و دوباره به دریا برمی‌گردد.</p>
+    
+    <div class="section">
+        <h2>مراحل چرخه آب</h2>
+        <button onclick="showStage('evaporation')">تبخیر</button>
+        <button onclick="showStage('cloud')">تشکیل ابر</button>
+        <button onclick="showStage('rain')">بارش</button>
+        <div id="stage-description"></div>
+        <div id="animation-container">
+            <div id="cloud"></div>
+            <div id="rain-drop"></div>
+        </div>
+    </div>
+    
+    <div class="section" id="quiz-section" style="display: none;">
+        <h2>کوییز: تست دانش شما!</h2>
+        <div id="questions"></div>
+        <button onclick="nextQuestion()">سوال بعدی</button>
+        <div id="feedback"></div>
+        <div id="score"></div>
+        <button onclick="resetQuiz()" style="display: none;" id="reset-button">شروع دوباره</button>
+    </div>
+    
+    <button onclick="startQuiz()">شروع کوییز</button>
+    <button onclick="resetAll()">ریست و شروع دوباره</button>
+
+    <script>
+        const stages = {
+            evaporation: 'آب توسط خورشید گرم می‌شود و به بخار تبدیل می‌شود و بالا می‌رود.',
+            cloud: 'بخار آب سرد می‌شود و ابرها تشکیل می‌شوند.',
+            rain: 'ابرها سنگین می‌شوند و باران یا برف می‌بارد.'
+        };
+
+        function showStage(stage) {
+            document.getElementById('stage-description').innerText = stages[stage];
+            const container = document.getElementById('animation-container');
+            container.innerHTML = '<div id="cloud" style="display: none;"></div><div id="rain-drop" style="display: none;"></div>';
+            
+            if (stage === 'evaporation') {
+                for (let i = 0; i < 10; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'water-particle';
+                    particle.style.left = Math.random() * 300 + 'px';
+                    particle.style.animation = `evaporate ${Math.random() * 2 + 1}s linear infinite`;
+                    container.appendChild(particle);
+                }
+            } else if (stage === 'cloud') {
+                const cloud = document.getElementById('cloud');
+                cloud.style.display = 'block';
+                cloud.style.animation = 'cloud-form 2s ease-in-out';
+            } else if (stage === 'rain') {
+                for (let i = 0; i < 5; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'rain-drop';
+                    drop.style.left = Math.random() * 300 + 'px';
+                    drop.style.animation = `rain ${Math.random() * 1 + 1}s linear infinite`;
+                    drop.style.backgroundColor = '#2196f3';
+                    drop.style.width = '5px';
+                    drop.style.height = '10px';
+                    drop.style.borderRadius = '50%';
+                    drop.style.position = 'absolute';
+                    drop.style.top = '0';
+                    container.appendChild(drop);
+                }
+            }
+        }
+
+        const questions = [
+            {
+                question: 'چه چیزی باعث تبخیر آب می‌شود؟',
+                options: ['خورشید', 'باد', 'ابرها'],
+                correct: 0
+            },
+            {
+                question: 'ابرها از چه تشکیل می‌شوند؟',
+                options: ['قطرات آب', 'سنگ', 'خاک'],
+                correct: 0
+            },
+            {
+                question: 'بارش به چه معناست؟',
+                options: ['باران یا برف', 'گرما', 'سرما'],
+                correct: 0
+            },
+            {
+                question: 'آب بعد از بارش کجا می‌رود؟',
+                options: ['دریا و رودخانه', 'آسمان', 'زمین'],
+                correct: 0
+            },
+            {
+                question: 'چرخه آب چند بار تکرار می‌شود؟',
+                options: ['همیشه', 'یک بار', 'دو بار'],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playBeep() {
+            let oscillator = audioContext.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+            oscillator.connect(audioContext.destination);
+            oscillator.start();
+            setTimeout(() => oscillator.stop(), 200);
+        }
+
+        function startQuiz() {
+            document.getElementById('quiz-section').style.display = 'block';
+            currentQuestion = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const questionsDiv = document.getElementById('questions');
+            questionsDiv.innerHTML = '';
+            if (currentQuestion >= questions.length) {
+                showScore();
+                return;
+            }
+            const q = questions[currentQuestion];
+            const questionElem = document.createElement('div');
+            questionElem.className = 'quiz-question active';
+            questionElem.innerHTML = `<p>${q.question}</p>`;
+            q.options.forEach((opt, index) => {
+                const optElem = document.createElement('div');
+                optElem.className = 'option';
+                optElem.innerText = opt;
+                optElem.onclick = () => checkAnswer(index);
+                questionElem.appendChild(optElem);
+            });
+            questionsDiv.appendChild(questionElem);
+            document.getElementById('feedback').innerText = '';
+        }
+
+        function checkAnswer(selected) {
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, index) => {
+                if (index === q.correct) {
+                    opt.classList.add('correct');
+                } else if (index === selected) {
+                    opt.classList.add('incorrect');
+                }
+                opt.onclick = null;
+            });
+            if (selected === q.correct) {
+                score++;
+                playBeep();
+                document.getElementById('feedback').innerText = 'درست است!';
+            } else {
+                document.getElementById('feedback').innerText = 'اشتباه است!';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function showScore() {
+            const scoreDiv = document.getElementById('score');
+            scoreDiv.innerHTML = 'امتیاز شما: ';
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('span');
+                star.className = 'star';
+                star.innerText = '★';
+                if (i <= score) star.classList.add('filled');
+                scoreDiv.appendChild(star);
+            }
+            document.getElementById('questions').innerHTML = '';
+            document.getElementById('reset-button').style.display = 'block';
+            document.querySelector('button[onclick="nextQuestion()"]').style.display = 'none';
+        }
+
+        function resetQuiz() {
+            startQuiz();
+            document.getElementById('reset-button').style.display = 'none';
+            document.querySelector('button[onclick="nextQuestion()"]').style.display = 'block';
+        }
+
+        function resetAll() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
+```
